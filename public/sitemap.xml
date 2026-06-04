@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://aurelia-restaurant.ch/</loc>
+    <xhtml:link rel="alternate" hreflang="de-CH" href="https://aurelia-restaurant.ch/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://aurelia-restaurant.ch/en/"/>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://aurelia-restaurant.ch/menu/</loc>
+    <xhtml:link rel="alternate" hreflang="de-CH" href="https://aurelia-restaurant.ch/menu/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://aurelia-restaurant.ch/en/menu/"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aurelia-restaurant.ch/about/</loc>
+    <xhtml:link rel="alternate" hreflang="de-CH" href="https://aurelia-restaurant.ch/about/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://aurelia-restaurant.ch/en/about/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://aurelia-restaurant.ch/reserve/</loc>
+    <xhtml:link rel="alternate" hreflang="de-CH" href="https://aurelia-restaurant.ch/reserve/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://aurelia-restaurant.ch/en/reserve/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aurelia-restaurant.ch/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="de-CH" href="https://aurelia-restaurant.ch/contact/"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://aurelia-restaurant.ch/en/contact/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+</urlset>

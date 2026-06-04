@@ -1,0 +1,300 @@
+---
+import { ViewTransitions } from 'astro:transitions';
+import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
+import { getLangFromUrl, useTranslations, type Lang } from '~/i18n/strings';
+import '~/styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  pageClass?: string;
+}
+
+const { title, description, pageClass = '' } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+---
+
+<!doctype html>
+<html lang={lang} class="grain">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#0F0E0C" />
+
+    <title>{title} — Aurelia</title>
+    <meta name="description" content={description ?? t('footer.tagline')} />
+    <link rel="canonical" href={canonical} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Manrope:wght@300;400;500;600&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Manrope:wght@300;400;500;600&display=swap"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${title} — Aurelia`} />
+    <meta property="og:description" content={description ?? t('footer.tagline')} />
+    <meta property="og:locale" content={lang === 'de' ? 'de_CH' : 'en_US'} />
+
+    <ViewTransitions />
+  </head>
+  <body class={`min-h-screen bg-cream text-ink antialiased ${pageClass}`}>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-ink focus:text-cream focus:px-4 focus:py-2"
+    >
+      Skip to content
+    </a>
+
+    <div class="cursor-glow" aria-hidden="true"></div>
+
+    <Header />
+
+    <main id="main" class="relative">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      // Choreographed page load — sets .is-loaded once fonts are ready (or after 250ms fallback)
+      const markLoaded = () => document.body.classList.add('is-loaded');
+      if ('fonts' in document) {
+        Promise.race([
+          document.fonts.ready,
+          new Promise((r) => setTimeout(r, 250)),
+        ]).then(markLoaded);
+      } else {
+        requestAnimationFrame(markLoaded);
+      }
+
+      // Scroll-triggered reveals — IntersectionObserver, once-per-element
+      const setupReveals = () => {
+        const els = document.querySelectorAll('[data-reveal]:not(.is-visible)');
+        if (!els.length) return;
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const delay = Number(entry.target.dataset.revealDelay || 0);
+                setTimeout(() => entry.target.classList.add('is-visible'), delay);
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -10% 0px' }
+        );
+        els.forEach((el) => io.observe(el));
+      };
+
+      // Parallax — translates elements with [data-parallax] proportional to scroll position
+      // Speed via data-parallax-speed (default 0.3)
+      const setupParallax = () => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) return;
+
+        const els = Array.from(document.querySelectorAll('[data-parallax]'));
+        if (!els.length) return;
+
+        let cache = [];
+
+        const measure = () => {
+          cache = els.map((el) => {
+            const rect = el.getBoundingClientRect();
+            return {
+              el,
+              top: rect.top + window.scrollY,
+              height: rect.height,
+              speed: Number(el.dataset.parallaxSpeed || 0.3),
+            };
+          });
+        };
+
+        let ticking = false;
+        const update = () => {
+          const y = window.scrollY;
+          const viewportH = window.innerHeight;
+          for (const item of cache) {
+            const elTop = item.top - y;
+            if (elTop > viewportH || elTop + item.height < 0) continue;
+            const offset = (y - item.top + viewportH) * item.speed;
+            item.el.style.transform = `translate3d(0, ${-offset * 0.15}px, 0)`;
+          }
+          ticking = false;
+        };
+
+        const onScroll = () => {
+          if (!ticking) {
+            requestAnimationFrame(update);
+            ticking = true;
+          }
+        };
+
+        measure();
+        update();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', () => { measure(); update(); }, { passive: true });
+      };
+
+      // Number counter — animates [data-counter] from 0 to target when scrolled into view.
+      // data-counter="24" / data-counter-format="int" | "pad" / data-counter-delay="200"
+      const setupCounters = () => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const els = document.querySelectorAll('[data-counter]:not(.is-counted)');
+        if (!els.length) return;
+        const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+        const animate = (el) => {
+          el.classList.add('is-counted');
+          const target = parseInt(el.dataset.counter || '0', 10);
+          const format = el.dataset.counterFormat || 'int';
+          const delay = parseInt(el.dataset.counterDelay || '0', 10);
+          const pad = (n) => format === 'pad' ? String(n).padStart(2, '0') : String(n);
+          if (reduce) { el.textContent = pad(target); return; }
+          const duration = 1200;
+          const start = performance.now() + delay;
+          const tick = (now) => {
+            if (now < start) { requestAnimationFrame(tick); return; }
+            const elapsed = now - start;
+            const t = Math.min(elapsed / duration, 1);
+            const value = Math.round(target * easeOut(t));
+            el.textContent = pad(value);
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        };
+
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              animate(entry.target);
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.4 });
+        els.forEach((el) => io.observe(el));
+      };
+
+      // Footer wordmark shimmer — fires once when the wordmark enters view
+      const setupShimmer = () => {
+        const els = document.querySelectorAll('.wordmark-shimmer:not(.is-visible)');
+        if (!els.length) return;
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.3 });
+        els.forEach((el) => io.observe(el));
+      };
+
+      // Cursor glow — sets CSS custom props --mx / --my on the glow layer, rAF-throttled.
+      // Lerp the values so the halo trails the cursor smoothly instead of jumping.
+      const setupGlow = () => {
+        const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!fine || reduce) return;
+
+        const glow = document.querySelector('.cursor-glow');
+        if (!glow) return;
+
+        let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+        let cx = mx, cy = my;
+        let active = false;
+        let ticking = false;
+
+        document.addEventListener('mousemove', (e) => {
+          mx = e.clientX; my = e.clientY;
+          if (!active) {
+            active = true;
+            glow.classList.add('is-active');
+          }
+          if (!ticking) {
+            requestAnimationFrame(loop);
+            ticking = true;
+          }
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', () => {
+          glow.classList.remove('is-active');
+          active = false;
+        });
+
+        const loop = () => {
+          cx += (mx - cx) * 0.12;
+          cy += (my - cy) * 0.12;
+          glow.style.setProperty('--mx', `${cx}px`);
+          glow.style.setProperty('--my', `${cy}px`);
+          if (Math.abs(mx - cx) > 0.5 || Math.abs(my - cy) > 0.5) {
+            requestAnimationFrame(loop);
+          } else {
+            ticking = false;
+          }
+        };
+      };
+
+      // Pingpong video loop — plays forward, reverses by stepping currentTime, then forward again.
+      // Hides the hard cut between end and start frame on a one-shot dolly-in.
+      const setupPingpong = () => {
+        const vids = document.querySelectorAll('video[data-pingpong]');
+        vids.forEach((v) => {
+          v.loop = false;
+          let reversing = false;
+          let rafId = 0;
+
+          const playReverse = () => {
+            if (!v.duration) { v.currentTime = 0; v.play(); return; }
+            reversing = true;
+            v.pause();
+            const startTs = performance.now();
+            const startTime = v.currentTime;
+            const step = (now) => {
+              const elapsed = (now - startTs) / 1000;
+              const t = startTime - elapsed;
+              if (t <= 0) {
+                v.currentTime = 0;
+                reversing = false;
+                v.play();
+                return;
+              }
+              v.currentTime = t;
+              rafId = requestAnimationFrame(step);
+            };
+            rafId = requestAnimationFrame(step);
+          };
+
+          v.addEventListener('ended', () => { if (!reversing) playReverse(); });
+        });
+      };
+
+      const init = () => {
+        setupReveals();
+        setupParallax();
+        setupCounters();
+        setupShimmer();
+      };
+      init();
+      setupGlow();
+      setupPingpong();
+      document.addEventListener('astro:page-load', () => {
+        document.body.classList.remove('is-loaded');
+        requestAnimationFrame(() => document.body.classList.add('is-loaded'));
+        init();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,343 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import SignatureCard from '~/components/SignatureCard.astro';
+import { OriginsRing } from '~/components/ui/origins-ring';
+import { getLangFromUrl, useTranslations, localePath } from '~/i18n/strings';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const signatures = [
+  {
+    number: '01',
+    title: 'Bachforelle',
+    subtitle: 'beize · tannenspitze · creme fraîche',
+    description: 'Eine 24-Stunden-Beize aus Wacholder und Kümmel, dazu junge Tannenspitzen und eine schaumige Crème fraîche aus dem Toggenburg.',
+    origin: 'Klöntalersee',
+  },
+  {
+    number: '02',
+    title: 'Sellerie',
+    subtitle: 'in der asche · haselnussbutter',
+    description: 'Eine ganze Knolle, langsam in heisser Asche gegart, geöffnet vor dem Gast — mit nussig-brauner Butter und gerösteten Haselnüssen.',
+    origin: 'Affoltern a. A.',
+  },
+  {
+    number: '03',
+    title: 'Heumilch-Glace',
+    subtitle: 'kandierter buchweizen · honig',
+    description: 'Eine Glace aus Toggenburger Heumilch, kandierter Buchweizen für den Biss, ein Faden Tannenhonig vom Üetliberg.',
+    origin: 'Toggenburg',
+  },
+];
+
+const origins = [
+  { place: 'Klöntalersee', what: 'Forelle, Saibling',     image: '/dish-forelle.png' },
+  { place: 'Toggenburg',   what: 'Heumilch, Käse',         image: '/dish-glace.png' },
+  { place: 'Affoltern a. A.', what: 'Wurzelgemüse',        image: '/dish-sellerie.png' },
+  { place: 'Alpstein',     what: 'Wildkräuter, Honig',     image: '/dish-alpkraeuter.png' },
+];
+
+const ringItems = origins.map((o) => ({
+  text: o.place.replace(' a. A.', '').toUpperCase(),
+  image: o.image,
+}));
+---
+
+<BaseLayout title={lang === 'de' ? 'Restaurant in Zürich' : 'Restaurant in Zürich'}>
+
+  {/* ━━━━━━━━ HERO — editorial, ruhig ━━━━━━━━ */}
+  <section class="relative min-h-screen flex flex-col justify-end pb-16 md:pb-24 pt-32 overflow-hidden">
+
+    {/* Soft atmospheric backdrop */}
+    <div aria-hidden="true" class="absolute inset-0 pointer-events-none">
+      <div
+        data-parallax data-parallax-speed="0.25"
+        class="absolute top-1/4 right-0 w-[55vw] h-[55vw] rounded-full opacity-[0.18] blur-3xl"
+        style="background: radial-gradient(circle, rgba(198,160,99,0.6) 0%, transparent 70%);"
+      ></div>
+    </div>
+
+    <div class="container-editorial relative z-10">
+
+      <div class="grid md:grid-cols-12 gap-12 md:gap-16 items-end">
+
+        {/* Headline column */}
+        <div class="md:col-span-8 lg:col-span-7" data-parallax data-parallax-speed="0.15">
+          <h1 class="font-display text-[14vw] sm:text-[11vw] md:text-[9vw] lg:text-[7.8vw] leading-[0.95] tracking-tightest font-light text-ink max-w-[14ch]">
+            <span class="mask-reveal block"><span style="transition-delay: 100ms;">{t('home.hero.line1')}</span></span>
+            <span class="mask-reveal block"><span class="font-display-italic text-gold" style="transition-delay: 250ms;">{t('home.hero.line2')}</span></span>
+            <span class="mask-reveal block"><span style="transition-delay: 400ms;">{t('home.hero.line3')}</span></span>
+          </h1>
+        </div>
+
+        {/* Quiet video inset — loops in the corner, no scroll-jacking */}
+        <aside class="md:col-span-4 lg:col-span-5 lg:pl-12" data-reveal data-reveal-delay="700">
+          <figure class="hero-video relative group">
+            <div class="relative aspect-[4/5] overflow-hidden">
+              <video
+                src="/aurelia-walkin.mp4"
+                poster="/aurelia-interior.png"
+                autoplay
+                muted
+                playsinline
+                preload="auto"
+                data-pingpong
+                class="absolute inset-0 w-full h-full object-cover scale-[1.04] transition-transform duration-[2400ms] ease-editorial group-hover:scale-100"
+                style="filter: brightness(0.85) saturate(1.05);"
+                aria-hidden="true"
+              ></video>
+              {/* Subtle dark vignette to anchor the type next to it */}
+              <div aria-hidden="true" class="absolute inset-0 pointer-events-none"
+                   style="background: linear-gradient(180deg, transparent 0%, transparent 50%, rgba(15,18,14,0.4) 100%);"></div>
+
+              {/* Gold corner brackets — appear in on reveal, slightly extend on hover */}
+              <span aria-hidden="true" class="bracket bracket-tl"></span>
+              <span aria-hidden="true" class="bracket bracket-tr"></span>
+              <span aria-hidden="true" class="bracket bracket-bl"></span>
+              <span aria-hidden="true" class="bracket bracket-br"></span>
+            </div>
+            <figcaption class="mt-4 flex items-center justify-between text-[10px] tracking-widest2 uppercase">
+              <span class="text-ink-muted">Niederdorf · 24 Plätze</span>
+              <span class="text-gold font-display-italic normal-case text-sm tracking-normal">live</span>
+            </figcaption>
+          </figure>
+        </aside>
+      </div>
+
+      <div class="mt-12 md:mt-16 grid md:grid-cols-12 gap-8 items-end">
+        <div class="md:col-span-7" data-reveal data-reveal-delay="850">
+          <p class="text-lg md:text-xl text-ink-muted leading-relaxed max-w-prose">
+            {t('home.hero.lead')}
+          </p>
+        </div>
+
+        <div class="md:col-span-5 flex flex-col sm:flex-row md:flex-col gap-4" data-reveal data-reveal-delay="1000">
+          <a href={localePath(lang, '/reserve')} class="btn-primary"><span>{t('cta.reserve')}</span></a>
+          <a href={localePath(lang, '/menu')} class="btn-ghost"><span>{t('cta.menu')}</span></a>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  {/* ━━━━━━━━ PHILOSOPHY ━━━━━━━━ */}
+  <section class="py-32 md:py-48 relative">
+    <div class="container-editorial">
+      <div class="grid md:grid-cols-12 gap-12 md:gap-16 items-start">
+
+        <div class="md:col-span-12">
+          <h2 data-reveal data-reveal-delay="100" class="font-display text-5xl md:text-7xl lg:text-8xl leading-[1.02] tracking-tightest whitespace-pre-line mb-12">
+            {t('home.phil.title').split('\n').map((line, i) => (
+              <span class:list={['block', i === 1 && 'font-display-italic text-gold']}>
+                {line}
+              </span>
+            ))}
+          </h2>
+
+          <p data-reveal data-reveal-delay="200" class="text-lg md:text-xl text-ink-muted leading-relaxed max-w-2xl">
+            {t('home.phil.body')}
+          </p>
+
+          <div data-reveal data-reveal-delay="300" class="mt-16 grid grid-cols-3 gap-6 md:gap-12 max-w-3xl">
+            <div class="stat">
+              <p class="font-display text-4xl md:text-5xl text-gold mb-2"><span data-counter="24" data-counter-format="int">0</span></p>
+              <p class="text-[11px] tracking-widest2 uppercase text-ink-muted">Plätze</p>
+            </div>
+            <div class="stat">
+              <p class="font-display text-4xl md:text-5xl text-gold mb-2">
+                <span data-counter="4" data-counter-format="int">0</span>
+                <span class="opacity-50 mx-1">/</span>
+                <span data-counter="7" data-counter-format="int" data-counter-delay="200">0</span>
+              </p>
+              <p class="text-[11px] tracking-widest2 uppercase text-ink-muted">Gänge</p>
+            </div>
+            <div class="stat">
+              <p class="font-display text-4xl md:text-5xl text-gold mb-2">
+                <span data-counter="18" data-counter-format="int">00</span><span class="opacity-50">:</span><span data-counter="00" data-counter-format="pad" data-counter-delay="200">00</span>
+              </p>
+              <p class="text-[11px] tracking-widest2 uppercase text-ink-muted">Di – Sa</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ━━━━━━━━ IM NIEDERDORF — editorial place section ━━━━━━━━ */}
+  <section class="relative">
+    <div class="container-editorial">
+      <div class="grid md:grid-cols-12 gap-8 md:gap-12 items-end mb-10 md:mb-14">
+        <div class="md:col-span-5" data-reveal>
+          <h2 class="font-display text-5xl md:text-6xl tracking-tightest leading-[1.04]">
+            Drei Minuten<br/>
+            <span class="font-display-italic text-gold">von der Limmat.</span>
+          </h2>
+        </div>
+        <div class="md:col-span-6 md:col-start-7 md:pb-3" data-reveal data-reveal-delay="150">
+          <p class="text-lg text-ink-muted leading-relaxed max-w-md">
+            Spiegelgasse 12 — im ältesten Quartier Zürichs. Eine ruhige Treppe, eine schwere Tür aus dunklem Eichenholz, vierundzwanzig Plätze dahinter.
+          </p>
+        </div>
+      </div>
+
+      <figure class="relative overflow-hidden place-image-frame" data-reveal data-reveal-delay="250">
+        <div class="relative aspect-[16/9] md:aspect-[21/9] overflow-hidden">
+          <img
+            src="/zurich-niederdorf.png"
+            alt="Zürcher Niederdorf in Sommerlicht, mit Grossmünster und Limmat im Hintergrund"
+            class="absolute inset-0 w-full h-full object-cover scale-[1.05] transition-transform duration-[3000ms] ease-slow"
+            data-parallax data-parallax-speed="0.18"
+            loading="lazy"
+            width="2048"
+            height="1152"
+          />
+          <div aria-hidden="true" class="absolute inset-0 pointer-events-none"
+               style="background: linear-gradient(180deg, transparent 60%, rgba(15,18,14,0.45) 100%);"></div>
+        </div>
+        <figcaption class="absolute bottom-6 left-6 md:bottom-8 md:left-8 right-6 flex items-end justify-between gap-6 text-cream pointer-events-none">
+          <div>
+            <p class="font-display-italic text-2xl md:text-3xl text-gold-light leading-tight">Spiegelgasse 12</p>
+            <p class="text-[11px] tracking-widest2 uppercase text-cream/70 mt-2">8001 Zürich</p>
+          </div>
+          <span class="text-[11px] tracking-widest2 uppercase text-cream/60 font-display-italic normal-case text-base tracking-normal hidden md:inline">aurelia · est. 2024</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {/* ━━━━━━━━ ORIGINS RING ━━━━━━━━ */}
+  <section class="py-32 md:py-48 bg-cream-warm relative overflow-hidden mt-32 md:mt-48">
+    <div aria-hidden="true" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] rounded-full opacity-15 blur-3xl pointer-events-none"
+         style="background: radial-gradient(circle, rgba(198,160,99,0.6) 0%, transparent 60%);"></div>
+
+    <div class="container-editorial relative">
+      <div class="grid md:grid-cols-12 gap-16 md:gap-20 items-center">
+
+        <div class="md:col-span-5 order-2 md:order-1" data-reveal>
+          <h2 class="font-display text-5xl md:text-6xl lg:text-7xl leading-[1.02] tracking-tightest mb-8">
+            Vier Landstriche,<br/>
+            <span class="font-display-italic text-gold">eine Küche.</span>
+          </h2>
+          <p class="text-lg text-ink-muted leading-relaxed max-w-md">
+            Unsere Zutaten kommen aus einem Radius von maximal hundert Kilometern. Bewegen Sie den Mauszeiger über die Namen — und sehen Sie, woher Aurelia kocht.
+          </p>
+          <ul class="mt-10 space-y-3.5 text-sm tracking-wide">
+            {origins.map((o, i) => (
+              <li class="origin-item flex items-baseline gap-4 group cursor-default" data-reveal data-reveal-delay={300 + i * 80}>
+                <span class="origin-line block h-px bg-gold"></span>
+                <span class="text-ink"><span class="text-ink font-medium">{o.place}</span><span class="text-ink-muted"> — {o.what}</span></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="md:col-span-7 order-1 md:order-2 flex justify-center" data-reveal data-reveal-delay="200">
+          <OriginsRing
+            client:visible
+            items={ringItems}
+            centerTitle="Aurelia"
+            centerSubtitle="Herkünfte"
+            size="lg"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ━━━━━━━━ SIGNATURES ━━━━━━━━ */}
+  <section class="py-24 md:py-32 relative">
+    <div class="container-editorial">
+      <div class="text-center mb-20 md:mb-28">
+        <h2 data-reveal class="font-display-italic text-6xl md:text-8xl text-ink mb-8">
+          {t('home.signature.title')}
+        </h2>
+        <p data-reveal data-reveal-delay="200" class="text-lg text-ink-muted max-w-xl mx-auto">
+          {t('home.signature.lead')}
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-px bg-ink/[0.08]">
+        {signatures.map((s, i) => (
+          <SignatureCard {...s} delay={i * 150} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* ━━━━━━━━ CLOSING CTA ━━━━━━━━ */}
+  <section class="py-32 md:py-48 bg-cream-deep relative overflow-hidden">
+    <div aria-hidden="true" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] rounded-full opacity-25 blur-3xl"
+         style="background: radial-gradient(circle, rgba(198,160,99,0.55) 0%, transparent 60%);"></div>
+
+    <div class="container-narrow relative text-center">
+      <h2 data-reveal class="font-display text-5xl md:text-7xl lg:text-8xl leading-[1.02] tracking-tightest mb-4">
+        {t('home.closing.title')}
+      </h2>
+      <p data-reveal data-reveal-delay="100" class="font-display-italic text-3xl md:text-4xl text-gold mb-16">
+        {t('home.closing.subtitle')}
+      </p>
+
+      <div data-reveal data-reveal-delay="250">
+        <a
+          href={localePath(lang, '/reserve')}
+          class="inline-flex items-center gap-4 px-10 py-5 bg-gold text-cream text-sm font-medium tracking-widest2 uppercase hover:bg-gold-light transition-all duration-500 ease-editorial group"
+        >
+          <span>{t('home.closing.cta')}</span>
+          <span class="block w-6 h-px bg-cream group-hover:w-10 transition-all duration-500 ease-editorial"></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero gold corner brackets on the video inset */
+  .bracket {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1),
+                height 700ms cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .is-loaded .bracket {
+    opacity: 1;
+    width: 22px;
+    height: 22px;
+    transition-delay: 1400ms;
+  }
+  .bracket-tl { top: 10px; left: 10px;  border-top: 1px solid theme('colors.gold.DEFAULT'); border-left: 1px solid theme('colors.gold.DEFAULT'); }
+  .bracket-tr { top: 10px; right: 10px; border-top: 1px solid theme('colors.gold.DEFAULT'); border-right: 1px solid theme('colors.gold.DEFAULT'); }
+  .bracket-bl { bottom: 10px; left: 10px;  border-bottom: 1px solid theme('colors.gold.DEFAULT'); border-left: 1px solid theme('colors.gold.DEFAULT'); }
+  .bracket-br { bottom: 10px; right: 10px; border-bottom: 1px solid theme('colors.gold.DEFAULT'); border-right: 1px solid theme('colors.gold.DEFAULT'); }
+  .hero-video:hover .bracket { width: 32px; height: 32px; transition-delay: 0ms; }
+
+  /* "Im Niederdorf" image frame — fine gold inset border on hover */
+  .place-image-frame::after {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border: 1px solid transparent;
+    pointer-events: none;
+    transition: border-color 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .place-image-frame:hover::after { border-color: rgba(198,160,99,0.55); }
+
+  /* Origin list — gold line draws from 0 to 14px on reveal, extends to 22px on hover */
+  .origin-item .origin-line {
+    width: 0;
+    transition: width 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .origin-item.is-visible .origin-line { width: 14px; }
+  .origin-item:hover .origin-line { width: 26px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bracket, .place-image-frame::after, .origin-item .origin-line {
+      transition: none !important;
+    }
+    .origin-item .origin-line { width: 14px !important; }
+  }
+</style>

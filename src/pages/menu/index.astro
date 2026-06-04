@@ -1,0 +1,119 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { getEntry } from 'astro:content';
+import { getLangFromUrl, useTranslations, localePath } from '~/i18n/strings';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const menuEntry = await getEntry('menu', lang);
+const sections = menuEntry?.data.sections ?? [];
+
+const sectionLabelKey = (key: typeof sections[number]['key']) => `menu.section.${key}` as const;
+---
+
+<BaseLayout title={lang === 'de' ? 'Die Karte' : 'The menu'}>
+  <section class="pt-40 md:pt-56 pb-20 md:pb-32 relative">
+    <div aria-hidden="true" class="absolute top-0 right-0 w-[40vw] h-[40vw] rounded-full opacity-20 blur-3xl pointer-events-none"
+         style="background: radial-gradient(circle, rgba(184,146,76,0.5) 0%, transparent 70%);"></div>
+
+    <div class="container-editorial relative">
+      <div data-reveal class="flex items-center gap-4 mb-10">
+        <span class="rule-thin"></span>
+        <span class="eyebrow">{t('menu.eyebrow')}</span>
+      </div>
+
+      <h1 class="font-display text-7xl md:text-9xl lg:text-[11rem] leading-[0.9] tracking-tightest mb-12 md:mb-16">
+        <span class="mask-reveal block"><span>{t('menu.title').split(' ')[0]}</span></span>
+        {t('menu.title').split(' ')[1] && (
+          <span class="mask-reveal block"><span class="font-display-italic text-gold" style="transition-delay: 150ms;">{t('menu.title').split(' ').slice(1).join(' ')}</span></span>
+        )}
+      </h1>
+
+      <p data-reveal data-reveal-delay="400" class="text-lg md:text-xl text-ink-muted leading-relaxed max-w-2xl">
+        {t('menu.lead')}
+      </p>
+    </div>
+  </section>
+
+  {/* Course sections — generous editorial spacing */}
+  <section class="pb-32 md:pb-48">
+    <div class="container-editorial">
+      {sections.map((section, sIdx) => (
+        <div class="mb-24 md:mb-32 last:mb-0">
+          <div data-reveal class="grid md:grid-cols-12 gap-8 mb-12 md:mb-16 items-baseline">
+            <div class="md:col-span-3">
+              <span class="font-display-italic text-2xl text-gold">
+                {String(sIdx + 1).padStart(2, '0')}
+              </span>
+            </div>
+            <div class="md:col-span-9">
+              <h2 class="font-display text-4xl md:text-6xl tracking-tightest">
+                {t(sectionLabelKey(section.key))}
+              </h2>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-12 gap-8 md:gap-12">
+            <div class="md:col-span-3"></div>
+            <div class="md:col-span-9 space-y-12">
+              {section.dishes.map((dish, dIdx) => (
+                <article
+                  data-reveal
+                  data-reveal-delay={dIdx * 80}
+                  class="grid md:grid-cols-12 gap-4 md:gap-8 pb-12 border-b border-ink/[0.08] last:border-b-0 last:pb-0"
+                >
+                  <div class="md:col-span-7">
+                    <div class="flex items-baseline gap-3 mb-1 flex-wrap">
+                      <h3 class="font-display text-2xl md:text-3xl text-ink">
+                        {dish.title}
+                      </h3>
+                      {dish.badge === 'signature' && (
+                        <span class="eyebrow text-gold" title="Signature">★ Signatur</span>
+                      )}
+                      {dish.badge === 'veg' && (
+                        <span class="text-[10px] tracking-widest2 uppercase text-ink-muted border border-ink-muted/30 px-2 py-0.5">
+                          Veg.
+                        </span>
+                      )}
+                    </div>
+                    {dish.subtitle && (
+                      <p class="font-display-italic text-lg md:text-xl text-ink-muted">
+                        {dish.subtitle}
+                      </p>
+                    )}
+                  </div>
+
+                  <div class="md:col-span-5">
+                    <p class="text-[15px] text-ink-muted leading-relaxed">
+                      {dish.components}
+                    </p>
+                    {dish.origin && (
+                      <p class="eyebrow text-ink-muted/70 mt-3">{dish.origin}</p>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+
+      <div data-reveal class="mt-24 md:mt-32 pt-12 border-t border-ink/[0.08] grid md:grid-cols-12 gap-8">
+        <div class="md:col-span-3">
+          <span class="eyebrow">Hinweis</span>
+        </div>
+        <div class="md:col-span-9">
+          <p class="font-display-italic text-2xl md:text-3xl text-ink leading-tight max-w-2xl">
+            {t('menu.note')}
+          </p>
+          <div class="mt-10">
+            <a href={localePath(lang, '/reserve')} class="btn-primary">
+              {t('cta.reserve')}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

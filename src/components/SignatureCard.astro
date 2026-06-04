@@ -1,0 +1,48 @@
+---
+interface Props {
+  number: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  origin: string;
+  delay?: number;
+}
+
+const { number, title, subtitle, description, origin, delay = 0 } = Astro.props;
+---
+
+<article
+  data-reveal
+  data-reveal-delay={delay}
+  class="signature-card group relative flex flex-col h-full p-8 md:p-10 bg-cream-light overflow-hidden transition-transform duration-700 ease-editorial hover:-translate-y-[3px]"
+>
+  {/* Decorative gold line that draws across the top of the card on hover */}
+  <span aria-hidden="true" class="signature-line absolute top-0 left-0 right-0 h-px bg-gold origin-left scale-x-0 transition-transform duration-700 ease-editorial group-hover:scale-x-100"></span>
+
+  <div class="flex items-baseline justify-between mb-12">
+    <span class="signature-number font-display-italic text-2xl text-gold inline-block transition-transform duration-700 ease-editorial group-hover:translate-x-1 group-hover:text-3xl">
+      {number}
+    </span>
+    <span class="eyebrow text-ink-muted transition-colors duration-500 group-hover:text-ink">{origin}</span>
+  </div>
+
+  <h3 class="font-display text-3xl md:text-4xl leading-[1.05] mb-2 transition-colors duration-500">
+    {title}
+  </h3>
+  <p class="font-display-italic text-xl text-ink-muted mb-6 transition-colors duration-500 group-hover:text-ink">
+    {subtitle}
+  </p>
+
+  <p class="text-[15px] text-ink-muted leading-relaxed flex-1">
+    {description}
+  </p>
+
+  <div class="mt-8 pt-6 border-t border-ink/[0.06] overflow-hidden">
+    <span class="block text-[11px] tracking-widest2 uppercase text-gold transform translate-y-6 group-hover:translate-y-0 transition-transform duration-700 ease-editorial">
+      <span class="inline-flex items-center gap-3">
+        <span>Auf der aktuellen Karte</span>
+        <span class="block h-px w-4 bg-gold transition-all duration-700 ease-editorial group-hover:w-8"></span>
+      </span>
+    </span>
+  </div>
+</article>

@@ -1,0 +1,76 @@
+---
+import { getLangFromUrl, useTranslations, localePath } from '~/i18n/strings';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+
+const otherLang = lang === 'de' ? 'en' : 'de';
+const switchHref = otherLang === 'de' ? '/' : '/en/';
+---
+
+<footer class="bg-ink text-cream-light mt-32 md:mt-48 relative overflow-hidden">
+  <div class="container-editorial relative py-20 md:py-28">
+    <div class="grid md:grid-cols-12 gap-12 md:gap-8 items-start">
+      <div class="md:col-span-5">
+        <a
+          href={localePath(lang, '/')}
+          class="font-display text-5xl md:text-6xl tracking-tightest text-cream-light hover:text-gold transition-colors duration-700"
+        >
+          Aurelia
+        </a>
+        <p class="font-display-italic text-2xl text-cream/60 mt-4 leading-tight max-w-sm">
+          {t('footer.tagline')}
+        </p>
+      </div>
+
+      <div class="md:col-span-3">
+        <p class="eyebrow text-gold-light mb-4">{t('contact.address.title')}</p>
+        <address class="not-italic text-cream/80 text-sm leading-relaxed">
+          {(t('contact.address.lines') as readonly string[]).map((line) => (
+            <span class="block">{line}</span>
+          ))}
+        </address>
+      </div>
+
+      <div class="md:col-span-2">
+        <p class="eyebrow text-gold-light mb-4">{t('contact.hours.title')}</p>
+        <div class="text-cream/80 text-sm leading-relaxed">
+          <span class="block">Di – Sa</span>
+          <span class="block">18:00 – 23:00</span>
+        </div>
+      </div>
+
+      <div class="md:col-span-2">
+        <p class="eyebrow text-gold-light mb-4">Direkt</p>
+        <a href="tel:+41441234567" class="block text-cream/80 hover:text-gold text-sm tracking-wide transition-colors duration-300">
+          +41 44 123 45 67
+        </a>
+        <a href="mailto:reservation@aurelia-zurich.ch" class="block text-cream/80 hover:text-gold text-sm tracking-wide transition-colors duration-300 mt-1">
+          reservation@aurelia-zurich.ch
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-20 pt-8 border-t border-cream/10 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-xs text-cream/50">
+      <p>© {year} Aurelia Restaurant. {t('footer.copyright')}</p>
+      <div class="flex items-center gap-6">
+        <a href={switchHref} class="hover:text-gold transition-colors duration-300 tracking-widest2 uppercase">
+          {otherLang === 'de' ? 'Deutsch' : 'English'}
+        </a>
+        <a href="#" class="hover:text-gold transition-colors duration-300">Impressum</a>
+        <a href="#" class="hover:text-gold transition-colors duration-300">Datenschutz</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Oversized decorative italic wordmark — editorial restaurant signature -->
+  <div
+    aria-hidden="true"
+    class="absolute -bottom-12 md:-bottom-20 left-0 right-0 pointer-events-none select-none overflow-hidden"
+  >
+    <div class="wordmark-shimmer font-display-italic text-[28vw] md:text-[18vw] leading-none whitespace-nowrap text-center">
+      Aurelia
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,97 @@
+{
+  "lang": "de",
+  "season": "Herbst 2026",
+  "sections": [
+    {
+      "key": "amuse",
+      "dishes": [
+        {
+          "title": "Buchweizen-Cracker",
+          "subtitle": "Forellenrogen · Bergkresse",
+          "components": "Ein dünner, knuspriger Buchweizen-Cracker mit hausgebeiztem Forellenrogen und frischer Bergkresse aus dem Glarnerland."
+        },
+        {
+          "title": "Roggen-Brioche",
+          "components": "Warm aus dem Ofen, mit Heumilch-Butter und Fleur de Sel von der Saline de Bex."
+        }
+      ]
+    },
+    {
+      "key": "starters",
+      "dishes": [
+        {
+          "title": "Bachforelle",
+          "subtitle": "Beize · Tannenspitze · Crème fraîche",
+          "components": "24 Stunden in Wacholder und Kümmel gebeizt, dazu junge Tannenspitzen und eine schaumige Crème fraîche.",
+          "origin": "Klöntalersee",
+          "badge": "signature"
+        },
+        {
+          "title": "Sellerie",
+          "subtitle": "in der Asche · Haselnussbutter",
+          "components": "Eine ganze Knolle, langsam in heisser Asche gegart, mit nussig-brauner Butter und gerösteten Haselnüssen.",
+          "origin": "Affoltern a. A.",
+          "badge": "veg"
+        },
+        {
+          "title": "Kalbsbries",
+          "subtitle": "Steinpilz · Salbei · Madeira",
+          "components": "Knusprig gebraten, dazu junge Steinpilze, frittierte Salbeiblätter und eine Reduktion aus altem Madeira.",
+          "origin": "Emmental"
+        }
+      ]
+    },
+    {
+      "key": "mains",
+      "dishes": [
+        {
+          "title": "Bergreh",
+          "subtitle": "Wacholder · Rote Bete · Pflaume",
+          "components": "Rücken vom Bündner Bergreh, niedergegart, dazu eingelegte Rote Bete und eine Pflaumen-Wacholder-Sauce.",
+          "origin": "Graubünden"
+        },
+        {
+          "title": "Wurzelpetersilie",
+          "subtitle": "Glaciert · Heumilch · Trüffel",
+          "components": "Ganze Wurzelpetersilie, langsam glaciert, dazu eine Heumilch-Sauce und gehobelter Wintertrüffel.",
+          "origin": "Affoltern a. A.",
+          "badge": "veg"
+        },
+        {
+          "title": "Saibling",
+          "subtitle": "Verbene · Beurre blanc · Saiblingskaviar",
+          "components": "Filet sanft pochiert, mit einer Verbene-Beurre-blanc und Saiblingskaviar aus dem Berner Oberland.",
+          "origin": "Brienzersee"
+        }
+      ]
+    },
+    {
+      "key": "cheese",
+      "dishes": [
+        {
+          "title": "Affineur-Auswahl",
+          "subtitle": "Drei Käse",
+          "components": "Eine Auswahl von Rolf Beeler — wechselnd. Heute: Hornbacher 36 Monate, Tomme Vaudoise, Bleuchâtel.",
+          "origin": "Schweizer Affineure"
+        }
+      ]
+    },
+    {
+      "key": "desserts",
+      "dishes": [
+        {
+          "title": "Heumilch-Glace",
+          "subtitle": "Kandierter Buchweizen · Honig",
+          "components": "Glace aus Toggenburger Heumilch, kandierter Buchweizen und ein Faden Tannenhonig vom Üetliberg.",
+          "origin": "Toggenburg",
+          "badge": "signature"
+        },
+        {
+          "title": "Quitte",
+          "subtitle": "Pochiert · Mandel · Vanille",
+          "components": "Quitte in Vanille-Sirup pochiert, dazu Mandel-Crumble und eine Crème aus Bourbon-Vanille."
+        }
+      ]
+    }
+  ]
+}

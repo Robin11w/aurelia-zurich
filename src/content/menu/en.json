@@ -1,0 +1,97 @@
+{
+  "lang": "en",
+  "season": "Autumn 2026",
+  "sections": [
+    {
+      "key": "amuse",
+      "dishes": [
+        {
+          "title": "Buckwheat cracker",
+          "subtitle": "Trout roe · Mountain cress",
+          "components": "A thin, crisp buckwheat cracker with house-cured trout roe and fresh mountain cress from Glarus."
+        },
+        {
+          "title": "Rye brioche",
+          "components": "Warm from the oven, with hay-milk butter and fleur de sel from Saline de Bex."
+        }
+      ]
+    },
+    {
+      "key": "starters",
+      "dishes": [
+        {
+          "title": "Brook trout",
+          "subtitle": "Cure · Spruce tips · Crème fraîche",
+          "components": "Cured for 24 hours in juniper and caraway, with young spruce tips and a foamed crème fraîche.",
+          "origin": "Klöntalersee",
+          "badge": "signature"
+        },
+        {
+          "title": "Celeriac",
+          "subtitle": "in the ashes · Hazelnut butter",
+          "components": "A whole bulb, slow-roasted in hot ash, with nut-brown butter and roasted hazelnuts.",
+          "origin": "Affoltern a. A.",
+          "badge": "veg"
+        },
+        {
+          "title": "Veal sweetbread",
+          "subtitle": "Porcini · Sage · Madeira",
+          "components": "Crisply pan-fried, with young porcini, fried sage leaves and a reduction of aged Madeira.",
+          "origin": "Emmental"
+        }
+      ]
+    },
+    {
+      "key": "mains",
+      "dishes": [
+        {
+          "title": "Mountain venison",
+          "subtitle": "Juniper · Beetroot · Plum",
+          "components": "Saddle of Grisons venison, slow-cooked, with pickled beetroot and a plum-juniper sauce.",
+          "origin": "Graubünden"
+        },
+        {
+          "title": "Parsley root",
+          "subtitle": "Glazed · Hay-milk · Truffle",
+          "components": "Whole parsley root, slowly glazed, with a hay-milk sauce and shaved winter truffle.",
+          "origin": "Affoltern a. A.",
+          "badge": "veg"
+        },
+        {
+          "title": "Char",
+          "subtitle": "Verbena · Beurre blanc · Char roe",
+          "components": "Fillet gently poached, with verbena beurre blanc and char roe from the Bernese Oberland.",
+          "origin": "Brienzersee"
+        }
+      ]
+    },
+    {
+      "key": "cheese",
+      "dishes": [
+        {
+          "title": "Affineurs selection",
+          "subtitle": "Three cheeses",
+          "components": "A rotating selection from Rolf Beeler. Today: Hornbacher 36 months, Tomme Vaudoise, Bleuchâtel.",
+          "origin": "Swiss affineurs"
+        }
+      ]
+    },
+    {
+      "key": "desserts",
+      "dishes": [
+        {
+          "title": "Hay-milk ice cream",
+          "subtitle": "Candied buckwheat · Honey",
+          "components": "Ice cream from Toggenburg hay-milk, candied buckwheat and a thread of pine honey from the Üetliberg.",
+          "origin": "Toggenburg",
+          "badge": "signature"
+        },
+        {
+          "title": "Quince",
+          "subtitle": "Poached · Almond · Vanilla",
+          "components": "Quince poached in vanilla syrup, with almond crumble and a Bourbon vanilla cream."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { getLangFromUrl, useTranslations, localePath } from '~/i18n/strings';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<BaseLayout title={lang === 'de' ? 'Konzept' : 'Concept'}>
+
+  <section class="pt-40 md:pt-56 pb-24 md:pb-32 relative">
+    <div class="container-editorial">
+      <div data-reveal class="flex items-center gap-4 mb-10">
+        <span class="rule-thin"></span>
+        <span class="eyebrow">{t('about.eyebrow')}</span>
+      </div>
+
+      <h1 class="font-display text-6xl md:text-8xl lg:text-9xl leading-[0.95] tracking-tightest mb-16 max-w-[14ch]">
+        {t('about.title').split('\n').map((line, i) => (
+          <span class="mask-reveal block">
+            <span style={`transition-delay: ${i * 150}ms;`} class:list={[i === 1 && 'font-display-italic text-gold']}>
+              {line}
+            </span>
+          </span>
+        ))}
+      </h1>
+
+      <p data-reveal data-reveal-delay="400" class="text-xl md:text-2xl text-ink-muted leading-relaxed max-w-2xl">
+        {t('about.lead')}
+      </p>
+    </div>
+  </section>
+
+  {/* Chef portrait section — placeholder block, ready for real photo */}
+  <section class="py-24 md:py-32 bg-cream-warm">
+    <div class="container-editorial">
+      <div class="grid md:grid-cols-12 gap-12 md:gap-16 items-center">
+        <div class="md:col-span-5" data-reveal>
+          <figure class="chef-portrait aspect-[3/4] relative overflow-hidden group">
+            <img
+              src="/chef-leon.png"
+              alt="Léon Maurer, Küchenchef bei Aurelia"
+              class="absolute inset-0 w-full h-full object-cover scale-[1.04] transition-transform duration-[2400ms] ease-editorial group-hover:scale-100"
+              style="filter: brightness(0.92) saturate(1.02);"
+              loading="lazy"
+              width="1536"
+              height="2048"
+            />
+            <div aria-hidden="true" class="absolute inset-0 pointer-events-none"
+                 style="background: linear-gradient(180deg, transparent 45%, rgba(15,18,14,0.7) 100%);"></div>
+            <figcaption class="absolute bottom-6 left-6 right-6 pointer-events-none">
+              <p class="eyebrow text-gold-light mb-2">{t('about.chef.eyebrow')}</p>
+              <p class="font-display text-3xl text-cream-light">{t('about.chef.name')}</p>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="md:col-span-6 md:col-start-7" data-reveal data-reveal-delay="150">
+          <p class="eyebrow mb-6">{t('about.chef.eyebrow')}</p>
+          <h2 class="font-display text-5xl md:text-6xl tracking-tightest mb-8">
+            {t('about.chef.name')}
+          </h2>
+          <p class="text-lg text-ink-muted leading-relaxed max-w-md">
+            {t('about.chef.body')}
+          </p>
+
+          <div class="mt-12 grid grid-cols-2 gap-6 max-w-md">
+            <div class="border-l border-gold pl-4">
+              <p class="font-display-italic text-2xl text-ink">Igniv</p>
+              <p class="text-xs text-ink-muted tracking-wide">Bad Ragaz</p>
+            </div>
+            <div class="border-l border-gold pl-4">
+              <p class="font-display-italic text-2xl text-ink">Maaemo</p>
+              <p class="text-xs text-ink-muted tracking-wide">Oslo</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Three convictions */}
+  <section class="py-32 md:py-48">
+    <div class="container-editorial">
+      <div data-reveal class="text-center mb-20">
+        <div class="inline-flex items-center gap-4 mb-8">
+          <span class="rule-thin"></span>
+          <span class="eyebrow">{t('about.values.title')}</span>
+          <span class="rule-thin"></span>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-16 md:gap-8">
+        {[1, 2, 3].map((n, i) => (
+          <div data-reveal data-reveal-delay={i * 150} class="text-center md:text-left">
+            <div class="flex items-baseline justify-center md:justify-start gap-4 mb-6">
+              <span class="font-display-italic text-5xl text-gold">{String(n).padStart(2, '0')}</span>
+              <span class="block w-12 h-px bg-ink/20"></span>
+            </div>
+            <h3 class="font-display text-3xl md:text-4xl mb-4 max-w-xs mx-auto md:mx-0">
+              {t(`about.values.${n}.title` as any)}
+            </h3>
+            <p class="text-[15px] text-ink-muted leading-relaxed max-w-sm mx-auto md:mx-0">
+              {t(`about.values.${n}.body` as any)}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-32 md:pb-48">
+    <div class="container-narrow text-center">
+      <div data-reveal>
+        <p class="font-display-italic text-3xl md:text-4xl text-ink mb-10 leading-tight">
+          {lang === 'de' ? 'Sehen Sie selbst — vier oder sieben Gänge, jeden Abend ab 18 Uhr.' : 'See for yourself — four or seven courses, every evening from 18:00.'}
+        </p>
+        <a href={localePath(lang, '/reserve')} class="btn-primary">{t('cta.reserve')}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

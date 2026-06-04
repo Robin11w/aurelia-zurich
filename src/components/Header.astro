@@ -1,0 +1,165 @@
+---
+import { getLangFromUrl, useTranslations, localePath } from '~/i18n/strings';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const path = Astro.url.pathname;
+
+const nav = [
+  { href: localePath(lang, '/menu'), label: t('nav.menu') },
+  { href: localePath(lang, '/about'), label: t('nav.about') },
+  { href: localePath(lang, '/contact'), label: t('nav.contact') },
+];
+
+const reservePath = localePath(lang, '/reserve');
+const otherLang = lang === 'de' ? 'en' : 'de';
+const otherLangLabel = lang === 'de' ? 'EN' : 'DE';
+const cleanPath = path.replace(/^\/en/, '') || '/';
+const switchHref = otherLang === 'de' ? cleanPath : `/en${cleanPath === '/' ? '/' : cleanPath}`;
+---
+
+<header
+  transition:name="site-header"
+  class="fixed top-0 left-0 right-0 z-40"
+  data-header
+>
+  <div class="container-editorial">
+    <div class="flex items-center justify-between py-5 md:py-7">
+      <a
+        href={localePath(lang, '/')}
+        class="font-display text-xl md:text-[1.4rem] tracking-tightest text-ink hover:text-gold transition-colors duration-500"
+        aria-label="Aurelia"
+      >
+        Aurelia
+      </a>
+
+      <nav class="hidden md:flex items-center gap-10">
+        {nav.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'text-[13px] tracking-widest2 uppercase font-medium link-underline transition-colors duration-500',
+              path === item.href ? 'text-gold' : 'text-ink',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="flex items-center gap-3 md:gap-6">
+        <a
+          href={switchHref}
+          class="text-[11px] tracking-widest2 uppercase text-ink-muted hover:text-gold transition-colors duration-500"
+          aria-label={`Switch to ${otherLangLabel}`}
+        >
+          {otherLangLabel}
+        </a>
+        <a
+          href={reservePath}
+          class="hidden sm:inline-flex items-center text-[11px] tracking-widest2 uppercase font-medium text-ink px-5 py-2.5 border border-ink/20 hover:border-gold hover:text-gold transition-all duration-500"
+        >
+          {t('cta.reserve')}
+        </a>
+
+        <button
+          type="button"
+          class="md:hidden flex flex-col gap-1.5 p-2 -mr-2"
+          aria-label="Menu"
+          aria-expanded="false"
+          data-menu-toggle
+        >
+          <span class="block w-5 h-px bg-ink transition-transform duration-500"></span>
+          <span class="block w-5 h-px bg-ink transition-transform duration-500"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu drawer -->
+  <div
+    class="md:hidden fixed inset-0 z-30 bg-cream pointer-events-none opacity-0 transition-opacity duration-500 ease-editorial"
+    data-mobile-menu
+  >
+    <div class="flex flex-col items-center justify-center h-full gap-8 px-8">
+      {nav.map((item) => (
+        <a
+          href={item.href}
+          class="font-display text-4xl text-ink hover:text-gold transition-colors duration-500"
+        >
+          {item.label}
+        </a>
+      ))}
+      <a href={reservePath} class="btn-primary mt-8">{t('cta.reserve')}</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const setupHeader = () => {
+    const header = document.querySelector('[data-header]');
+    if (!header) return;
+
+    let lastY = window.scrollY;
+    let ticking = false;
+    const HIDE_THRESHOLD = 80;
+    const DELTA = 6;
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - lastY;
+
+      if (y > 24) {
+        header.classList.add('bg-cream/85', 'backdrop-blur-md', 'border-b', 'border-ink/[0.08]');
+      } else {
+        header.classList.remove('bg-cream/85', 'backdrop-blur-md', 'border-b', 'border-ink/[0.08]');
+      }
+
+      if (Math.abs(delta) > DELTA && y > HIDE_THRESHOLD) {
+        if (delta > 0) {
+          header.classList.add('is-hidden');
+        } else {
+          header.classList.remove('is-hidden');
+        }
+      } else if (y <= HIDE_THRESHOLD) {
+        header.classList.remove('is-hidden');
+      }
+
+      lastY = y;
+      ticking = false;
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          requestAnimationFrame(onScroll);
+          ticking = true;
+        }
+      },
+      { passive: true }
+    );
+    onScroll();
+
+    const toggle = document.querySelector('[data-menu-toggle]');
+    const drawer = document.querySelector('[data-mobile-menu]');
+    let open = false;
+    toggle?.addEventListener('click', () => {
+      if (!drawer || !toggle) return;
+      open = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) {
+        drawer.classList.remove('pointer-events-none', 'opacity-0');
+        drawer.classList.add('opacity-100');
+        document.body.style.overflow = 'hidden';
+      } else {
+        drawer.classList.add('pointer-events-none', 'opacity-0');
+        drawer.classList.remove('opacity-100');
+        document.body.style.overflow = '';
+      }
+    });
+  };
+
+  setupHeader();
+  document.addEventListener('astro:page-load', setupHeader);
+</script>
