@@ -2,6 +2,8 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import SignatureCard from '~/components/SignatureCard.astro';
 import { OriginsRing } from '~/components/ui/origins-ring';
+import FoodGallery from '~/components/ui/food-gallery';
+import SmoothScrollHero from '~/components/ui/smooth-scroll-hero';
 import { getLangFromUrl, useTranslations, localePath } from '~/i18n/strings';
 
 const lang = getLangFromUrl(Astro.url);
@@ -14,6 +16,7 @@ const signatures = [
     subtitle: 'beize · tannenspitze · creme fraîche',
     description: 'Eine 24-Stunden-Beize aus Wacholder und Kümmel, dazu junge Tannenspitzen und eine schaumige Crème fraîche aus dem Toggenburg.',
     origin: 'Klöntalersee',
+    image: '/dish-forelle.png',
   },
   {
     number: '02',
@@ -21,6 +24,7 @@ const signatures = [
     subtitle: 'in der asche · haselnussbutter',
     description: 'Eine ganze Knolle, langsam in heisser Asche gegart, geöffnet vor dem Gast — mit nussig-brauner Butter und gerösteten Haselnüssen.',
     origin: 'Affoltern a. A.',
+    image: '/dish-sellerie.png',
   },
   {
     number: '03',
@@ -28,6 +32,7 @@ const signatures = [
     subtitle: 'kandierter buchweizen · honig',
     description: 'Eine Glace aus Toggenburger Heumilch, kandierter Buchweizen für den Biss, ein Faden Tannenhonig vom Üetliberg.',
     origin: 'Toggenburg',
+    image: '/dish-glace.png',
   },
 ];
 
@@ -42,130 +47,127 @@ const ringItems = origins.map((o) => ({
   text: o.place.replace(' a. A.', '').toUpperCase(),
   image: o.image,
 }));
+
+// Gänge für die Gallery in der Philosophie-Sektion
+const galleryItems = [
+  { id: 'amuse',     course: 'Zur Begrüssung', title: 'Buchweizen-Cracker', description: 'Forellenrogen · Bergkresse', origin: 'Glarnerland',     image: '/course-amuse.png' },
+  { id: 'forelle',   course: 'Erster Gang',    title: 'Bachforelle',        description: 'Beize · Tannenspitze · Crème fraîche', origin: 'Klöntalersee', image: '/dish-forelle.png' },
+  { id: 'sellerie',  course: 'Erster Gang',    title: 'Sellerie',           description: 'In der Asche · Haselnussbutter', origin: 'Affoltern a. A.', image: '/dish-sellerie.png' },
+  { id: 'kalbsbries',course: 'Erster Gang',    title: 'Kalbsbries',         description: 'Steinpilz · Salbei · Madeira',   origin: 'Emmental',      image: '/course-kalbsbries.png' },
+  { id: 'bergreh',   course: 'Hauptgang',      title: 'Bergreh',            description: 'Wacholder · Rote Bete · Pflaume', origin: 'Graubünden',    image: '/course-bergreh.png' },
+  { id: 'glace',     course: 'Süsser Schluss', title: 'Heumilch-Glace',     description: 'Kandierter Buchweizen · Honig',   origin: 'Toggenburg',    image: '/dish-glace.png' },
+  { id: 'quitte',    course: 'Süsser Schluss', title: 'Quitte',             description: 'Pochiert · Mandel · Vanille',     origin: 'Saison',        image: '/course-quitte.png' },
+];
 ---
 
 <BaseLayout title={lang === 'de' ? 'Restaurant in Zürich' : 'Restaurant in Zürich'}>
 
-  {/* ━━━━━━━━ HERO — editorial, ruhig ━━━━━━━━ */}
-  <section class="relative min-h-screen flex flex-col justify-end pb-16 md:pb-24 pt-32 overflow-hidden">
+  {/* ━━━━━━━━ HERO — smooth-scroll video reveal ━━━━━━━━ */}
+  <SmoothScrollHero
+    client:load
+    scrollHeight={800}
+    videoSrc="/hero-bg.mp4"
+    poster="/aurelia-interior.png"
+    eyebrow={t('home.eyebrow')}
+    line1={t('home.hero.line1')}
+    line2={t('home.hero.line2')}
+    line3={t('home.hero.line3')}
+    ctaLabel={t('cta.reserve')}
+    ctaHref={localePath(lang, '/reserve')}
+    note={lang === 'de' ? 'Nur 24 Plätze · oft Wochen im Voraus' : 'Only 24 seats · often weeks ahead'}
+    scrollLabel={lang === 'de' ? 'Scrollen' : 'Scroll'}
+  />
 
-    {/* Soft atmospheric backdrop */}
-    <div aria-hidden="true" class="absolute inset-0 pointer-events-none">
-      <div
-        data-parallax data-parallax-speed="0.25"
-        class="absolute top-1/4 right-0 w-[55vw] h-[55vw] rounded-full opacity-[0.18] blur-3xl"
-        style="background: radial-gradient(circle, rgba(198,160,99,0.6) 0%, transparent 70%);"
-      ></div>
-    </div>
-
-    <div class="container-editorial relative z-10">
-
-      <div class="grid md:grid-cols-12 gap-12 md:gap-16 items-end">
-
-        {/* Headline column */}
-        <div class="md:col-span-8 lg:col-span-7" data-parallax data-parallax-speed="0.15">
-          <h1 class="font-display text-[14vw] sm:text-[11vw] md:text-[9vw] lg:text-[7.8vw] leading-[0.95] tracking-tightest font-light text-ink max-w-[14ch]">
-            <span class="mask-reveal block"><span style="transition-delay: 100ms;">{t('home.hero.line1')}</span></span>
-            <span class="mask-reveal block"><span class="font-display-italic text-gold" style="transition-delay: 250ms;">{t('home.hero.line2')}</span></span>
-            <span class="mask-reveal block"><span style="transition-delay: 400ms;">{t('home.hero.line3')}</span></span>
-          </h1>
-        </div>
-
-        {/* Quiet video inset — loops in the corner, no scroll-jacking */}
-        <aside class="md:col-span-4 lg:col-span-5 lg:pl-12" data-reveal data-reveal-delay="700">
-          <figure class="hero-video relative group">
-            <div class="relative aspect-[4/5] overflow-hidden">
-              <video
-                src="/aurelia-walkin.mp4"
-                poster="/aurelia-interior.png"
-                autoplay
-                muted
-                playsinline
-                preload="auto"
-                data-pingpong
-                class="absolute inset-0 w-full h-full object-cover scale-[1.04] transition-transform duration-[2400ms] ease-editorial group-hover:scale-100"
-                style="filter: brightness(0.85) saturate(1.05);"
-                aria-hidden="true"
-              ></video>
-              {/* Subtle dark vignette to anchor the type next to it */}
-              <div aria-hidden="true" class="absolute inset-0 pointer-events-none"
-                   style="background: linear-gradient(180deg, transparent 0%, transparent 50%, rgba(15,18,14,0.4) 100%);"></div>
-
-              {/* Gold corner brackets — appear in on reveal, slightly extend on hover */}
-              <span aria-hidden="true" class="bracket bracket-tl"></span>
-              <span aria-hidden="true" class="bracket bracket-tr"></span>
-              <span aria-hidden="true" class="bracket bracket-bl"></span>
-              <span aria-hidden="true" class="bracket bracket-br"></span>
-            </div>
-            <figcaption class="mt-4 flex items-center justify-between text-[10px] tracking-widest2 uppercase">
-              <span class="text-ink-muted">Niederdorf · 24 Plätze</span>
-              <span class="text-gold font-display-italic normal-case text-sm tracking-normal">live</span>
-            </figcaption>
-          </figure>
-        </aside>
+  {/* Lead + secondary CTA right below the fold */}
+  <section class="py-16 md:py-24 bg-cream border-b border-ink/[0.08]">
+    <div class="container-editorial grid md:grid-cols-12 gap-8 items-end">
+      <div class="md:col-span-7" data-reveal>
+        <p class="text-xl md:text-2xl text-ink leading-relaxed max-w-prose font-display" style="font-weight:300;">
+          {t('home.hero.lead')}
+        </p>
       </div>
-
-      <div class="mt-12 md:mt-16 grid md:grid-cols-12 gap-8 items-end">
-        <div class="md:col-span-7" data-reveal data-reveal-delay="850">
-          <p class="text-lg md:text-xl text-ink-muted leading-relaxed max-w-prose">
-            {t('home.hero.lead')}
-          </p>
-        </div>
-
-        <div class="md:col-span-5 flex flex-col sm:flex-row md:flex-col gap-4" data-reveal data-reveal-delay="1000">
-          <a href={localePath(lang, '/reserve')} class="btn-primary"><span>{t('cta.reserve')}</span></a>
-          <a href={localePath(lang, '/menu')} class="btn-ghost"><span>{t('cta.menu')}</span></a>
-        </div>
+      <div class="md:col-span-5 flex sm:justify-end" data-reveal data-reveal-delay="100">
+        <a href={localePath(lang, '/menu')} class="btn-ghost"><span>{t('cta.menu')}</span></a>
       </div>
     </div>
-
   </section>
 
   {/* ━━━━━━━━ PHILOSOPHY ━━━━━━━━ */}
-  <section class="py-32 md:py-48 relative">
-    <div class="container-editorial">
-      <div class="grid md:grid-cols-12 gap-12 md:gap-16 items-start">
+  <section class="py-20 md:py-48 relative overflow-hidden">
 
-        <div class="md:col-span-12">
-          <h2 data-reveal data-reveal-delay="100" class="font-display text-5xl md:text-7xl lg:text-8xl leading-[1.02] tracking-tightest whitespace-pre-line mb-12">
+    {/* Full-width course gallery — swipe / drag / arrows / dots — sits ABOVE the heading */}
+    <div class="mb-16 md:mb-28" data-reveal>
+      <FoodGallery client:visible items={galleryItems} />
+    </div>
+
+    <div class="container-editorial">
+      <div class="grid md:grid-cols-12 gap-10 md:gap-16 items-end">
+        <div class="md:col-span-7">
+          <h2 data-reveal data-reveal-delay="100" class="font-display text-5xl md:text-7xl lg:text-8xl leading-[1.02] tracking-tightest whitespace-pre-line mb-10">
             {t('home.phil.title').split('\n').map((line, i) => (
               <span class:list={['block', i === 1 && 'font-display-italic text-gold']}>
                 {line}
               </span>
             ))}
           </h2>
-
-          <p data-reveal data-reveal-delay="200" class="text-lg md:text-xl text-ink-muted leading-relaxed max-w-2xl">
+          <p data-reveal data-reveal-delay="200" class="text-lg md:text-xl text-ink-muted leading-relaxed max-w-xl">
             {t('home.phil.body')}
           </p>
+        </div>
 
-          <div data-reveal data-reveal-delay="300" class="mt-16 grid grid-cols-3 gap-6 md:gap-12 max-w-3xl">
-            <div class="stat">
-              <p class="font-display text-4xl md:text-5xl text-gold mb-2"><span data-counter="24" data-counter-format="int">0</span></p>
-              <p class="text-[11px] tracking-widest2 uppercase text-ink-muted">Plätze</p>
-            </div>
-            <div class="stat">
-              <p class="font-display text-4xl md:text-5xl text-gold mb-2">
-                <span data-counter="4" data-counter-format="int">0</span>
-                <span class="opacity-50 mx-1">/</span>
-                <span data-counter="7" data-counter-format="int" data-counter-delay="200">0</span>
-              </p>
-              <p class="text-[11px] tracking-widest2 uppercase text-ink-muted">Gänge</p>
-            </div>
-            <div class="stat">
-              <p class="font-display text-4xl md:text-5xl text-gold mb-2">
-                <span data-counter="18" data-counter-format="int">00</span><span class="opacity-50">:</span><span data-counter="00" data-counter-format="pad" data-counter-delay="200">00</span>
-              </p>
-              <p class="text-[11px] tracking-widest2 uppercase text-ink-muted">Di – Sa</p>
-            </div>
+        <div data-reveal data-reveal-delay="300" class="md:col-span-5 grid grid-cols-3 gap-6 md:gap-8">
+          <div class="stat">
+            <p class="font-display text-4xl md:text-5xl text-gold mb-2"><span data-counter="24" data-counter-format="int">0</span></p>
+            <p class="text-[11px] tracking-widest2 uppercase text-ink-muted">Plätze</p>
+          </div>
+          <div class="stat">
+            <p class="font-display text-4xl md:text-5xl text-gold mb-2">
+              <span data-counter="4" data-counter-format="int">0</span>
+              <span class="opacity-50 mx-1">/</span>
+              <span data-counter="7" data-counter-format="int" data-counter-delay="200">0</span>
+            </p>
+            <p class="text-[11px] tracking-widest2 uppercase text-ink-muted">Gänge</p>
+          </div>
+          <div class="stat">
+            <p class="font-display text-4xl md:text-5xl text-gold mb-2">
+              <span data-counter="18" data-counter-format="int">00</span><span class="opacity-50">:</span><span data-counter="00" data-counter-format="pad" data-counter-delay="200">00</span>
+            </p>
+            <p class="text-[11px] tracking-widest2 uppercase text-ink-muted">Di – Sa</p>
           </div>
         </div>
       </div>
     </div>
   </section>
 
+  {/* ━━━━━━━━ FULL-BLEED EDITORIAL FOOD BAND ━━━━━━━━ */}
+  <section class="relative h-[80vh] min-h-[480px] w-full overflow-hidden flex items-center justify-center">
+    <img
+      src="/dish-forelle.png"
+      alt="Bachforelle vom Klöntalersee — gebeizt, mit Tannenspitze und Crème fraîche"
+      class="absolute inset-0 w-full h-full object-cover"
+      data-parallax data-parallax-speed="0.3"
+      style="filter: brightness(0.7) saturate(1.05); transform: scale(1.12);"
+      loading="lazy"
+      width="2048"
+      height="2048"
+    />
+    <div aria-hidden="true" class="absolute inset-0 pointer-events-none"
+         style="background: linear-gradient(180deg, rgba(10,9,7,0.4) 0%, transparent 40%, rgba(10,9,7,0.6) 100%);"></div>
+
+    <blockquote class="container-narrow relative z-10 text-center px-6">
+      <p data-reveal class="font-display text-3xl md:text-5xl lg:text-6xl leading-[1.15] tracking-tightest text-cream-light max-w-4xl mx-auto"
+         style="text-shadow: 0 2px 30px rgba(0,0,0,0.5);">
+        «Jedes Element auf dem Teller hat einen Grund,<br class="hidden md:block"/>
+        <span class="font-display-italic text-gold-light"> dort zu sein.»</span>
+      </p>
+      <p data-reveal data-reveal-delay="200" class="mt-8 text-[11px] tracking-widest2 uppercase text-cream/70">
+        Léon Maurer · Küchenchef
+      </p>
+    </blockquote>
+  </section>
+
   {/* ━━━━━━━━ IM NIEDERDORF — editorial place section ━━━━━━━━ */}
-  <section class="relative">
+  <section class="relative pt-20 md:pt-48">
     <div class="container-editorial">
       <div class="grid md:grid-cols-12 gap-8 md:gap-12 items-end mb-10 md:mb-14">
         <div class="md:col-span-5" data-reveal>
@@ -206,8 +208,65 @@ const ringItems = origins.map((o) => ({
     </div>
   </section>
 
+  {/* ━━━━━━━━ HANDWERK & MENSCHEN — humanity triptych ━━━━━━━━ */}
+  <section class="py-20 md:py-48 relative">
+    <div class="container-editorial">
+      <div class="max-w-2xl mb-16 md:mb-24" data-reveal>
+        <h2 class="font-display text-5xl md:text-7xl tracking-tightest leading-[1.04] mb-8">
+          Hinter jedem Teller<br/>
+          <span class="font-display-italic text-gold">ein Paar Hände.</span>
+        </h2>
+        <p class="text-lg md:text-xl text-ink-muted leading-relaxed">
+          Wir kennen die Menschen, die für uns fischen, käsen und ernten — beim Vornamen. Was bei Aurelia auf den Teller kommt, beginnt auf einem Feld, an einem See, in einem Stall im Umkreis von hundert Kilometern.
+        </p>
+      </div>
+
+      {/* Triptych — staggered offsets for editorial rhythm */}
+      <div class="grid md:grid-cols-3 gap-6 md:gap-8">
+        <figure class="human-figure group md:mt-0" data-reveal>
+          <div class="relative aspect-[3/4] overflow-hidden">
+            <img src="/producer-field.png" alt="Produzent auf dem Feld im Alpstein"
+                 class="absolute inset-0 w-full h-full object-cover scale-[1.05] transition-transform duration-[2600ms] ease-editorial group-hover:scale-100"
+                 style="filter: brightness(0.9) saturate(1.03);" loading="lazy" width="1536" height="2048" />
+            <div aria-hidden="true" class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, transparent 60%, rgba(15,18,14,0.6) 100%);"></div>
+            <figcaption class="absolute bottom-5 left-5 right-5 text-cream pointer-events-none">
+              <p class="font-display-italic text-xl text-gold-light">Der Produzent</p>
+              <p class="text-[10px] tracking-widest2 uppercase text-cream/70 mt-1">Alpstein · Wurzelgemüse</p>
+            </figcaption>
+          </div>
+        </figure>
+
+        <figure class="human-figure group md:mt-16" data-reveal data-reveal-delay="150">
+          <div class="relative aspect-[3/4] overflow-hidden">
+            <img src="/chef-at-work.png" alt="Léon Maurer bei der Arbeit am Pass"
+                 class="absolute inset-0 w-full h-full object-cover scale-[1.05] transition-transform duration-[2600ms] ease-editorial group-hover:scale-100"
+                 style="filter: brightness(0.9) saturate(1.03);" loading="lazy" width="1536" height="2048" />
+            <div aria-hidden="true" class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, transparent 60%, rgba(15,18,14,0.6) 100%);"></div>
+            <figcaption class="absolute bottom-5 left-5 right-5 text-cream pointer-events-none">
+              <p class="font-display-italic text-xl text-gold-light">Der Küchenchef</p>
+              <p class="text-[10px] tracking-widest2 uppercase text-cream/70 mt-1">Léon Maurer · am Pass</p>
+            </figcaption>
+          </div>
+        </figure>
+
+        <figure class="human-figure group md:mt-8" data-reveal data-reveal-delay="300">
+          <div class="relative aspect-[3/4] overflow-hidden">
+            <img src="/hands-plating.png" alt="Hände beim Anrichten eines Gangs"
+                 class="absolute inset-0 w-full h-full object-cover scale-[1.05] transition-transform duration-[2600ms] ease-editorial group-hover:scale-100"
+                 style="filter: brightness(0.9) saturate(1.03);" loading="lazy" width="1536" height="2048" />
+            <div aria-hidden="true" class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, transparent 60%, rgba(15,18,14,0.6) 100%);"></div>
+            <figcaption class="absolute bottom-5 left-5 right-5 text-cream pointer-events-none">
+              <p class="font-display-italic text-xl text-gold-light">Das Anrichten</p>
+              <p class="text-[10px] tracking-widest2 uppercase text-cream/70 mt-1">Von Hand · jeden Abend</p>
+            </figcaption>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
   {/* ━━━━━━━━ ORIGINS RING ━━━━━━━━ */}
-  <section class="py-32 md:py-48 bg-cream-warm relative overflow-hidden mt-32 md:mt-48">
+  <section class="py-20 md:py-48 bg-cream-warm relative overflow-hidden">
     <div aria-hidden="true" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] rounded-full opacity-15 blur-3xl pointer-events-none"
          style="background: radial-gradient(circle, rgba(198,160,99,0.6) 0%, transparent 60%);"></div>
 
@@ -266,7 +325,7 @@ const ringItems = origins.map((o) => ({
   </section>
 
   {/* ━━━━━━━━ CLOSING CTA ━━━━━━━━ */}
-  <section class="py-32 md:py-48 bg-cream-deep relative overflow-hidden">
+  <section class="py-20 md:py-48 bg-cream-deep relative overflow-hidden">
     <div aria-hidden="true" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] rounded-full opacity-25 blur-3xl"
          style="background: radial-gradient(circle, rgba(198,160,99,0.55) 0%, transparent 60%);"></div>
 

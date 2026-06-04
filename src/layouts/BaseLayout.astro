@@ -16,6 +16,11 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+
+// Sticky reservation CTA — shown everywhere except the reservation page itself
+const path = Astro.url.pathname.replace(/\/$/, '');
+const onReservePage = path.endsWith('/reserve');
+const reserveHref = lang === 'de' ? '/reserve' : '/en/reserve';
 ---
 
 <!doctype html>
@@ -58,8 +63,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
       Skip to content
     </a>
 
-    <div class="cursor-glow" aria-hidden="true"></div>
-
     <Header />
 
     <main id="main" class="relative">
@@ -67,6 +70,24 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
     </main>
 
     <Footer />
+
+    {!onReservePage && (
+      <a
+        href={reserveHref}
+        class="sticky-reserve group"
+        data-sticky-reserve
+        aria-label={t('cta.reserve')}
+      >
+        <span class="sticky-reserve-dot"></span>
+        <span class="flex flex-col leading-tight">
+          <span class="text-[12px] tracking-widest2 uppercase font-medium">{t('cta.reserve')}</span>
+          <span class="text-[10px] tracking-wider text-ink/60 normal-case">
+            {lang === 'de' ? 'Nur 24 Plätze' : 'Only 24 seats'}
+          </span>
+        </span>
+        <span class="block w-5 h-px bg-current transition-all duration-500 ease-editorial group-hover:w-8"></span>
+      </a>
+    )}
 
     <script>
       // Choreographed page load — sets .is-loaded once fonts are ready (or after 250ms fallback)
@@ -103,7 +124,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
       // Speed via data-parallax-speed (default 0.3)
       const setupParallax = () => {
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduce) return;
+        const coarse = window.matchMedia('(pointer: coarse)').matches;
+        // Skip parallax on mobile/touch: it's janky on phones and can reveal image edges.
+        if (reduce || coarse || window.innerWidth < 768) return;
 
         const els = Array.from(document.querySelectorAll('[data-parallax]'));
         if (!els.length) return;
@@ -202,51 +225,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
         els.forEach((el) => io.observe(el));
       };
 
-      // Cursor glow — sets CSS custom props --mx / --my on the glow layer, rAF-throttled.
-      // Lerp the values so the halo trails the cursor smoothly instead of jumping.
-      const setupGlow = () => {
-        const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!fine || reduce) return;
-
-        const glow = document.querySelector('.cursor-glow');
-        if (!glow) return;
-
-        let mx = window.innerWidth / 2, my = window.innerHeight / 2;
-        let cx = mx, cy = my;
-        let active = false;
-        let ticking = false;
-
-        document.addEventListener('mousemove', (e) => {
-          mx = e.clientX; my = e.clientY;
-          if (!active) {
-            active = true;
-            glow.classList.add('is-active');
-          }
-          if (!ticking) {
-            requestAnimationFrame(loop);
-            ticking = true;
-          }
-        }, { passive: true });
-
-        document.addEventListener('mouseleave', () => {
-          glow.classList.remove('is-active');
-          active = false;
-        });
-
-        const loop = () => {
-          cx += (mx - cx) * 0.12;
-          cy += (my - cy) * 0.12;
-          glow.style.setProperty('--mx', `${cx}px`);
-          glow.style.setProperty('--my', `${cy}px`);
-          if (Math.abs(mx - cx) > 0.5 || Math.abs(my - cy) > 0.5) {
-            requestAnimationFrame(loop);
-          } else {
-            ticking = false;
-          }
-        };
-      };
-
       // Pingpong video loop — plays forward, reverses by stepping currentTime, then forward again.
       // Hides the hard cut between end and start frame on a one-shot dolly-in.
       const setupPingpong = () => {
@@ -281,6 +259,103 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
         });
       };
 
+      // Sticky reservation CTA — show after scrolling roughly past the first viewport,
+      // hide again near the very bottom so it doesn't cover the footer CTA.
+      const setupStickyReserve = () => {
+        const el = document.querySelector('[data-sticky-reserve]');
+        if (!el) return;
+        const onScroll = () => {
+          const y = window.scrollY;
+          const nearBottom = (window.innerHeight + y) >= (document.body.scrollHeight - 400);
+          if (y > window.innerHeight * 0.7 && !nearBottom) {
+            el.classList.add('is-shown');
+          } else {
+            el.classList.remove('is-shown');
+          }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      };
+
+      // Scroll-scrubbed image sequence — rock-solid alternative to video seeking.
+      // Frames are preloaded and drawn to a canvas (object-cover); the frame index
+      // is driven by the section's scroll progress, eased for smoothness.
+      const setupScrub = () => {
+        const canvases = document.querySelectorAll('canvas[data-seq]');
+        if (!canvases.length) return;
+
+        canvases.forEach((canvas) => {
+          const section = canvas.closest('[data-scrub-section]') || canvas.parentElement;
+          const base = canvas.dataset.seqBase;
+          const count = parseInt(canvas.dataset.seqCount || '0', 10);
+          const pad = parseInt(canvas.dataset.seqPad || '3', 10);
+          const ext = canvas.dataset.seqExt || '.jpg';
+          if (!base || !count) return;
+
+          const ctx = canvas.getContext('2d');
+          const frames = [];
+          let loaded = 0, ready = false;
+
+          for (let i = 1; i <= count; i++) {
+            const img = new Image();
+            img.src = `${base}${String(i).padStart(pad, '0')}${ext}`;
+            img.onload = () => {
+              loaded++;
+              if (loaded === 1) { sizeCanvas(); draw(0); }
+              if (loaded >= count) ready = true;
+            };
+            frames.push(img);
+          }
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const sizeCanvas = () => {
+            const r = canvas.getBoundingClientRect();
+            canvas.width = Math.round(r.width * dpr);
+            canvas.height = Math.round(r.height * dpr);
+          };
+
+          // object-cover draw
+          const draw = (idx) => {
+            const img = frames[Math.max(0, Math.min(count - 1, Math.round(idx)))];
+            if (!img || !img.complete || !img.naturalWidth) return;
+            const cw = canvas.width, ch = canvas.height;
+            const ir = img.naturalWidth / img.naturalHeight;
+            const cr = cw / ch;
+            let dw, dh, dx, dy;
+            if (ir > cr) { dh = ch; dw = ch * ir; dx = (cw - dw) / 2; dy = 0; }
+            else { dw = cw; dh = cw / ir; dx = 0; dy = (ch - dh) / 2; }
+            ctx.drawImage(img, dx, dy, dw, dh);
+          };
+
+          let target = 0, current = 0, ticking = false, rafActive = false;
+
+          const update = () => {
+            const rect = section.getBoundingClientRect();
+            const vh = window.innerHeight;
+            const total = rect.height + vh;
+            const seen = vh - rect.top;
+            target = Math.min(Math.max(seen / total, 0), 1) * (count - 1);
+            if (!rafActive) { rafActive = true; requestAnimationFrame(smooth); }
+            ticking = false;
+          };
+
+          const smooth = () => {
+            current += (target - current) * 0.2;
+            draw(current);
+            if (Math.abs(target - current) > 0.1) {
+              requestAnimationFrame(smooth);
+            } else {
+              current = target; draw(current); rafActive = false;
+            }
+          };
+
+          const onScroll = () => { if (!ticking) { requestAnimationFrame(update); ticking = true; } };
+          window.addEventListener('scroll', onScroll, { passive: true });
+          window.addEventListener('resize', () => { sizeCanvas(); draw(current); onScroll(); }, { passive: true });
+          onScroll();
+        });
+      };
+
       const init = () => {
         setupReveals();
         setupParallax();
@@ -288,8 +363,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
         setupShimmer();
       };
       init();
-      setupGlow();
       setupPingpong();
+      setupStickyReserve();
+      setupScrub();
       document.addEventListener('astro:page-load', () => {
         document.body.classList.remove('is-loaded');
         requestAnimationFrame(() => document.body.classList.add('is-loaded'));

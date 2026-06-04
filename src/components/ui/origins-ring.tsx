@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { CircularRevealHeading } from './circular-reveal-heading';
 
 interface RingItem {
@@ -14,15 +14,34 @@ interface OriginsRingProps {
   size?: 'sm' | 'md' | 'lg';
 }
 
+// Responsive size: small phones get the 300px ring, tablets 400px, desktop 500px.
+function useResponsiveSize(preferred: 'sm' | 'md' | 'lg') {
+  const [size, setSize] = useState<'sm' | 'md' | 'lg'>('sm');
+  useEffect(() => {
+    const pick = () => {
+      const w = window.innerWidth;
+      if (w < 480) setSize('sm');
+      else if (w < 1024) setSize('md');
+      else setSize(preferred);
+    };
+    pick();
+    window.addEventListener('resize', pick, { passive: true });
+    return () => window.removeEventListener('resize', pick);
+  }, [preferred]);
+  return size;
+}
+
 export const OriginsRing: React.FC<OriginsRingProps> = ({
   items,
   centerTitle = 'Aurelia',
   centerSubtitle = 'Herkünfte',
   size = 'lg',
-}) => (
+}) => {
+  const responsiveSize = useResponsiveSize(size);
+  return (
   <CircularRevealHeading
     items={items}
-    size={size}
+    size={responsiveSize}
     centerText={
       <div className="text-center">
         <p
@@ -52,5 +71,6 @@ export const OriginsRing: React.FC<OriginsRingProps> = ({
         </p>
       </div>
     }
-  />
-);
+    />
+  );
+};
